@@ -224,16 +224,13 @@ addEventListener('resize',()=>{if(scene.classList.contains('zoom'))fit()});
 scn();
 
 /* ===== v16: player de jazz =====
-   Para usar suas próprias músicas: coloque os .mp3 numa pasta "musica" ao lado do index.html e adicione itens
-   como {t:'Nome da faixa',s:'Artista',u:'musica/arquivo.mp3'} em TRACKS. As faixas abaixo são rádios de jazz ao vivo (stream). */
+   Para adicionar músicas: coloque o .mp3 na pasta "musica" e acrescente uma linha em TRACKS, no formato
+   {t:'Nome da faixa',s:'Artista ou descrição',u:'musica/arquivo.mp3'},
+   Ao terminar a última faixa, a playlist volta sozinha para a primeira. */
 const TRACKS=[
-{t:'Jazz24',s:'Rádio · jazz 24 horas',u:'https://knkx-live-a.edge.audiocdn.com/6285_256k'},
-{t:'Sonic Universe',s:'SomaFM · jazz moderno',u:'https://ice1.somafm.com/sonicuniverse-128-mp3'},
-{t:'Radio Swiss Jazz',s:'Rádio · clássicos do jazz',u:'https://stream.srg-ssr.ch/m/rsj/aacp_96'},
-{t:'WBGO 88.3',s:'Rádio · jazz de Newark',u:'https://ais-sa8.cdnstream1.com/3629_128.mp3'},
-{t:'KSDS Jazz 88.3',s:'Rádio · jazz de San Diego',u:'https://ksds-ice.streamguys1.com/ksds.mp3'}];
+{t:'Night Lights',s:'Jazz',u:'musica/Night_Lights_A.mp3'}];
 (()=>{const au=new Audio(),box=$('#music'),panel=$('#mpanel'),tg=$('#mtoggle'),vol=$('#mvol'),ico=(d)=>`<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`,PL='M7 4.5v15l13-7.5z',PA='M6 4h4v16H6zM14 4h4v16h-4z';
-let i=0,fails=0,want=false;au.preload='none';
+let i=0,fails=0,want=false;au.preload='none';au.loop=TRACKS.length===1;
 let v=.4;try{const sv=localStorage.getItem('am_vol');if(sv!==null)v=Math.min(1,Math.max(0,+sv||0))}catch(e){}
 vol.value=Math.round(v*100);au.volume=v;
 $('#mlist').innerHTML=TRACKS.map((t,k)=>`<li><button data-k="${k}"><span>${esc(t.t)}</span><small class="muted">${esc(t.s)}</small></button></li>`).join('');
