@@ -233,11 +233,17 @@ vol.value=Math.round(v*100);au.volume=v;
 const mark=()=>{$('#mname').textContent=TRACKS[i].t;sub.textContent=TRACKS[i].s},
 setPlay=on=>{$('#mplay').innerHTML=`<svg viewBox="0 0 24 24"><path d="${on?PA:PL}"/></svg>`;$('#mplay').setAttribute('aria-label',on?'Pausar':'Tocar')},
 load=()=>{au.src=TRACKS[i].u;mark()},
-play=()=>{want=true;if(!au.src)load();sub.textContent='Carregando…';const p=au.play();if(p&&p.catch)p.catch(e=>{if(e.name==='AbortError')return;want=false;setPlay(false);sub.textContent=e.name==='NotAllowedError'?'Clique em ▶ para tocar':'Não foi possível tocar'})},
+play=()=>{want=true;if(!au.src)load();sub.textContent='Carregando…';const p=au.play();if(p&&p.catch)p.catch(e=>{if(e.name==='AbortError'||e.name==='NotSupportedError')return;want=false;setPlay(false);sub.textContent=e.name==='NotAllowedError'?'Clique em ▶ para tocar':'Não foi possível tocar'})},
 go=k=>{i=(k+TRACKS.length)%TRACKS.length;load();if(want)play()};
 au.onplaying=()=>{fails=0;setPlay(true);sub.textContent=TRACKS[i].s};au.onpause=()=>setPlay(false);au.onwaiting=()=>{if(want)sub.textContent='Carregando…'};
 au.onended=()=>go(i+1);
-au.onerror=()=>{if(!want)return;const code=au.error&&au.error.code;if(++fails>=TRACKS.length){want=false;setPlay(false);sub.textContent=code===4?'Arquivo não encontrado ou formato não suportado':'Erro ao carregar o áudio';toast('Não foi possível tocar. A pasta "musica" precisa ficar junto do index.html.');return}toast(TRACKS[i].t+' indisponível — próxima…');go(i+1)};
+au.onerror=()=>{if(!want)return;const tried=au.src,base=TRACKS[i].u.split('/').pop();
+/* 1) se o arquivo foi enviado para a raiz do site (sem a pasta musica), tenta esse caminho uma vez */
+if(!TRACKS[i].alt&&TRACKS[i].u!==base){TRACKS[i].alt=1;TRACKS[i].o=TRACKS[i].u;TRACKS[i].u=base;au.src=base;play();return}
+if(++fails>=TRACKS.length){want=false;setPlay(false);sub.textContent='Não foi possível carregar o áudio';
+/* 2) descobre o motivo real e mostra no player */
+fetch(tried,{method:'HEAD'}).then(r=>{sub.textContent=r.ok?'Arquivo encontrado, mas o navegador não conseguiu decodificar (formato?)':'Erro '+r.status+': não encontrei '+(TRACKS[i].o||tried.replace(location.origin,''))+(TRACKS[i].o?' nem '+base:'')}).catch(()=>{sub.textContent='Sem acesso a '+tried.replace(location.origin,'')+' (abra o site por um endereço http, não direto do zip)'});return}
+toast(TRACKS[i].t+' indisponível — próxima…');go(i+1)};
 $('#mplay').onclick=()=>{if(au.paused||!want)play();else{want=false;au.pause()}};
 $('#mprev').onclick=()=>go(i-1);$('#mnext').onclick=()=>go(i+1);
 vol.oninput=()=>{au.volume=vol.value/100;try{localStorage.setItem('am_vol',au.volume)}catch(e){}};
